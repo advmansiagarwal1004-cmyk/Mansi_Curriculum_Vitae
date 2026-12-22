@@ -1,0 +1,16 @@
+name: Verify portfolio
+on:
+  pull_request:
+    branches: [main]
+  push:
+    branches: [main]
+permissions:
+  contents: read
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+      - run: python3 tests/check.py
+      - run: node --check docs/assets/site.js && node --check docs/assets/theme-init.js
