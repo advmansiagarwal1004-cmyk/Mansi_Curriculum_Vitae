@@ -5,18 +5,9 @@ const assert=require('node:assert/strict');
  const context=await browser.newContext({viewport:{width:1280,height:850},reducedMotion:'reduce',permissions:['clipboard-read','clipboard-write']});
  const page=await context.newPage();
  await page.goto('http://127.0.0.1:8767/?source=private');
- for(const [selector,count] of [['#areas',21],['#institutes',6]]){
-  const area=page.locator(selector);
-  for(let i=1;i<count;i++){
-   await area.locator('.controls button').last().click();
-   await page.waitForFunction(([selector,i])=>document.querySelector(selector+' output').textContent.startsWith(i+' of '),[selector,i+1],{timeout:2000});
-  }
-  assert.ok(await area.locator('.controls button').last().isDisabled());
-  await area.locator('.deck').focus();
-  await page.keyboard.press('Home');
-  await page.waitForTimeout(80);
-  assert.equal(await area.locator('output').innerText(),'1 of '+count);
- }
+ for(const summary of await page.locator('#areas summary').all())await summary.click();
+ assert.equal(await page.locator('#areas article:visible').count(),21);
+ assert.equal(await page.locator('#institutes article:visible').count(),6);
  const urls=new Set();
  await page.locator('#journal .scribble').click();
  for(let i=0;i<14;i++){

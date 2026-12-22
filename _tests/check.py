@@ -15,7 +15,8 @@ class Page(HTMLParser):
         if 'id' in a:self.ids.append(a['id'])
         if any(k.startswith('on') or k=='style' for k in a):errors.append(f'{self.path}: inline event/style')
         if tag=='script' and not a.get('src'):errors.append(f'{self.path}: inline script')
-        if tag in ('iframe','object','embed','input'):errors.append(f'{self.path}: forbidden {tag}')
+        if tag=='input' and not (a.get('type')=='checkbox' and a.get('id')=='theme' and 'name' not in a):errors.append(f'{self.path}: unexpected input')
+        if tag in ('iframe','object','embed'):errors.append(f'{self.path}: forbidden {tag}')
         if tag=='meta':self.meta[a.get('name',a.get('http-equiv','')).lower()]=a.get('content','')
         for k in ('src','href'):
             if k in a:self.refs.append((tag,k,a[k],a))
@@ -62,6 +63,8 @@ for p in [*docs.glob('*.html'),*(docs/'assets').rglob('*')]:
         if 'base64,' in s:errors.append(f'{p}: embedded payload')
 if (docs/'index.html').stat().st_size>120_000:errors.append('HTML exceeds 120KB budget')
 if sum(p.stat().st_size for p in [*docs.glob('*.html'),*(docs/'assets').rglob('*')] if p.is_file())>3_000_000:errors.append('Total published asset budget exceeded')
+import hashlib
+if hashlib.sha256((docs/'assets/Mansi_Agarwal_CV.pdf').read_bytes()).hexdigest()!='c9f32810a9f0bb0ac50bc03c41385afe448769a9f7e95a87ab4bdc6c3cc42c35':errors.append('Check original CV before updating its approved checksum')
 assert (root/'_config.yml').is_file()
 if errors:
     print('\n'.join(errors));sys.exit(1)
