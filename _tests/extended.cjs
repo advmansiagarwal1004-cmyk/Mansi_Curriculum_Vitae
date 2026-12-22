@@ -4,7 +4,7 @@ const assert=require('node:assert/strict');
  const browser=await chromium.launch(process.env.CHROMIUM_PATH ? {executablePath:process.env.CHROMIUM_PATH} : {});
  const context=await browser.newContext({viewport:{width:1280,height:850},reducedMotion:'reduce',permissions:['clipboard-read','clipboard-write']});
  const page=await context.newPage();
- await page.goto('http://127.0.0.1:8767/docs/?source=private');
+ await page.goto('http://127.0.0.1:8767/?source=private');
  for(const [selector,count] of [['#areas',21],['#institutes',6]]){
   const area=page.locator(selector);
   for(let i=1;i<count;i++){

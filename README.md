@@ -1,25 +1,25 @@
 # Mansi Agarwal — legal recruitment portfolio
 
-The **single source of truth is `docs/`**. GitHub Pages should publish from `main`, folder `/docs` (keep the existing Pages configuration if it already matches). The root index is a small link to the canonical source, not a second editable portfolio.
+The repository root is the source published by GitHub Pages from main. Edit index.html directly. The Jekyll configuration excludes tests, maintenance notes and repository documentation from the published site. All committed files remain publicly visible in GitHub.
 
 ## Local preview (no npm or build required)
 
 From the repository root:
-- Windows: `py -m http.server 8767 --directory docs`
-- macOS/Linux: `python3 -m http.server 8767 --directory docs`
+- Windows: `py -m http.server 8767 --bind 127.0.0.1`
+- macOS/Linux: `python3 -m http.server 8767 --bind 127.0.0.1`
 
-Open http://localhost:8767/. For the optional browser regression suite, instead serve the repository root on port 8767 so `/docs/` exists. Install Playwright in an isolated test environment or use an existing installation; run `node tests/browser.cjs` (set `CHROMIUM_PATH` for an existing browser). Run `node tests/security.cjs` and `node tests/extended.cjs` on the same local server for policy and full gallery tests. The live website has no framework, third-party JavaScript, package-manager runtime requirements, or API keys.
+Open http://localhost:8767/. For the optional browser regression suite, use the same server. Install Playwright in an isolated test environment or use an existing installation; run `node _tests/browser.cjs` (set `CHROMIUM_PATH` for an existing browser). Run `node _tests/security.cjs` and `node _tests/extended.cjs` on the same local server for policy and full gallery tests. The live website has no framework, third-party JavaScript, package-manager runtime requirements, or API keys.
 
 ## Edit
 
-- `docs/index.html`: approved professional content, article archive, legal hypotheticals, case-reading register.
-- `docs/assets/site.css`: responsive binder styling and accessibility.
-- `docs/assets/site.js`: navigation, dialogs, carousels, fragment links, and quiz.
-- `docs/assets/theme-init.js`: theme initialization only.
-- `docs/assets/*.pdf`: public-safe CV variants. Keep their factual claims consistent; never add private CVs.
-- `docs/privacy.html`: public-access and visitor privacy notice.
+- `index.html`: approved professional content, article archive, legal hypotheticals, case-reading register.
+- `assets/site.css`: responsive binder styling and accessibility.
+- `assets/site.js`: navigation, dialogs, carousels, fragment links, and quiz.
+- `assets/theme-init.js`: theme initialization only.
+- `assets/*.pdf`: public-safe CV variants. Keep their factual claims consistent; never add private CVs.
+- `privacy.html`: public-access and visitor privacy notice.
 
-Run `python3 tests/check.py` and `node --check docs/assets/site.js` before a commit. The GitHub verification workflow runs the static checks; it does not deploy or request write tokens. Review and merge a tested PR to main; then verify Pages deployment and test the public URL on desktop and mobile. Rollback by reverting the merge commit; do not force push.
+Run `python3 _tests/check.py` and `node --check assets/site.js` before a commit. The GitHub verification workflow runs the static checks; it does not deploy or request write tokens. Review and merge a tested PR to main; then verify Pages deployment and test the public URL on desktop and mobile. Rollback by reverting the merge commit; do not force push.
 
 ## Release gate
 

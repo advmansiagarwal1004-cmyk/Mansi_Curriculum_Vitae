@@ -1,11 +1,11 @@
-"""Dependency-free preflight: run from repository root with python tests/check.py."""
+"""Dependency-free preflight: run from repository root with python _tests/check.py."""
 from pathlib import Path
 from html.parser import HTMLParser
 from urllib.parse import urlsplit, unquote
 import re
 import sys
 root=Path(__file__).resolve().parents[1]
-docs=root/'docs'
+docs=root
 errors=[]
 class Page(HTMLParser):
     def __init__(self,path):
@@ -55,14 +55,14 @@ for v in re.findall(r'url\(([^)]+)\)',css):
 js='\n'.join(p.read_text() for p in (docs/'assets').glob('*.js'))
 for banned in ('innerHTML','outerHTML','document.write','eval(','new Function','fetch(','XMLHttpRequest','sendBeacon'):
     if banned in js:errors.append(f'JS forbidden sink/network API: {banned}')
-for p in docs.rglob('*'):
+for p in [*docs.glob('*.html'),*(docs/'assets').rglob('*')]:
     if p.is_file() and p.suffix in ('.html','.js','.css'):
         s=p.read_text()
         if re.search(r'gh[pousr]_[A-Za-z0-9]{20,}|sk-[A-Za-z0-9_-]{25,}|AKIA[A-Z0-9]{16}|-----BEGIN [A-Z ]*PRIVATE KEY-----',s):errors.append(f'{p}: possible secret')
         if 'base64,' in s:errors.append(f'{p}: embedded payload')
 if (docs/'index.html').stat().st_size>120_000:errors.append('HTML exceeds 120KB budget')
-if sum(p.stat().st_size for p in docs.rglob('*') if p.is_file())>3_000_000:errors.append('Total published asset budget exceeded')
-assert (docs/'.nojekyll').exists()
+if sum(p.stat().st_size for p in [*docs.glob('*.html'),*(docs/'assets').rglob('*')] if p.is_file())>3_000_000:errors.append('Total published asset budget exceeded')
+assert (root/'_config.yml').is_file()
 if errors:
     print('\n'.join(errors));sys.exit(1)
 print('PASS: HTML IDs/links, asset references, strict policy, no inline executable code, PDF headers, secret patterns, and size budgets.')
