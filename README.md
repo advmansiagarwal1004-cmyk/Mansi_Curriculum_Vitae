@@ -13,8 +13,8 @@ Open http://localhost:8767/. For the optional browser regression suite, use the 
 ## Edit
 
 - `index.html`: approved professional content, article archive, legal hypotheticals, case-reading register.
-- `assets/site.css`: responsive binder styling and accessibility.
-- `assets/site.js`: navigation, dialogs, carousels, fragment links, and quiz.
+- `assets/site.css`: responsive editorial styling and accessibility.
+- `assets/site.js`: navigation, dialogs, interactive portrait, fragment links, and quiz.
 - `assets/theme-init.js`: theme initialization only.
 - `assets/*.pdf`: public-safe CV variants. Keep their factual claims consistent; never add private CVs.
 - `privacy.html`: public-access and visitor privacy notice.
@@ -34,4 +34,4 @@ Run `python3 _tests/check.py` and `node --check assets/site.js` before a commit.
 
 Add independently prepared, clearly labelled original/simulated work samples only after the owner reviews them: DRHP disclosure analysis, corporate diligence checklist, lending-document review, LODR compliance matrix, insolvency analysis and dispute note. The five existing writing entries list publication details; add confirmed full-text URLs when supplied by the owner. Avoid fabricated credits or links.
 
-Minimalist direction: retain the monogram, serif typography, cream/charcoal palette and portrait; use a single editorial column, understated section links, visible experience summaries and fewer visual ornaments. This release intentionally retains the binder design.
+Minimalist direction: retain the monogram, serif typography, cream/charcoal palette and portrait; use a single editorial column, understated section links, visible experience summaries and fewer visual ornaments. The portrait changes with the selected practice area. Both homepage downloads use the original two-page PDF. Verify any replacement and update the checksum in _tests/check.py.

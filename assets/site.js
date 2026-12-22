@@ -5,20 +5,22 @@
   const root = document.documentElement;
   const reduce = matchMedia('(prefers-reduced-motion: reduce)');
   const theme = $('#theme');
+  theme.checked = root.dataset.theme === 'dark';
   const updateTheme = () => {
-    const dark = root.dataset.theme === 'dark';
-    theme.setAttribute('aria-pressed', String(dark));
-    theme.title = dark ? 'Switch to light mode' : 'Switch to dark mode';
+    root.dataset.theme = theme.checked ? 'dark' : 'light';
+    theme.title = theme.checked ? 'Switch to light mode' : 'Switch to dark mode';
   };
   updateTheme();
-  theme.addEventListener('click', () => {
-    root.dataset.theme = root.dataset.theme === 'dark' ? 'light' : 'dark';
-    try { localStorage.setItem('binder', root.dataset.theme); } catch {}
+  theme.addEventListener('keydown', e => {
+    if (e.key === 'Enter') { e.preventDefault(); if (!e.repeat) theme.click(); }
+  });
+  theme.addEventListener('change', () => {
     updateTheme();
+    try { localStorage.setItem('binder', root.dataset.theme); } catch {}
     if (!reduce.matches) {
-      theme.classList.remove('pulling');
-      requestAnimationFrame(() => theme.classList.add('pulling'));
-      setTimeout(() => theme.classList.remove('pulling'), 610);
+      theme.parentElement.classList.remove('pulling');
+      requestAnimationFrame(() => theme.parentElement.classList.add('pulling'));
+      setTimeout(() => theme.parentElement.classList.remove('pulling'), 610);
     }
   });
   const menu = $('.site-menu');
@@ -34,46 +36,6 @@
   document.addEventListener('pointerdown', e => {
     if (menu.open && !menu.contains(e.target)) menu.open = false;
   });
-  // A scrollable, keyboard-operable deck. No hover-driven navigation.
-  for (const deck of all('.deck')) {
-    const cards = Array.from(deck.children);
-    const [prev, next] = all('.controls button', deck.parentElement);
-    const out = $('.controls output', deck.parentElement);
-    if (!prev || !next || !out || !cards.length) continue;
-    let index = 0, requested = null;
-    const centered = deck.closest('#areas') !== null;
-    const pos = card => {
-      const d = deck.getBoundingClientRect(), c = card.getBoundingClientRect();
-      return deck.scrollLeft + c.left - d.left - (centered ? (d.width - c.width) / 2 : 0);
-    };
-    function track() {
-      index = cards.reduce((best, card, i) =>
-        Math.abs(pos(card) - deck.scrollLeft) < Math.abs(pos(cards[best]) - deck.scrollLeft) ? i : best, 0);
-      cards.forEach((card, i) => card.classList.toggle('current', i === index));
-      out.textContent = (index + 1) + ' of ' + cards.length;
-      prev.disabled = index === 0;
-      next.disabled = index === cards.length - 1;
-    }
-    function go(i, immediate = false) {
-      i = Math.max(0, Math.min(cards.length - 1, i));
-      requested = i;
-      deck.scrollTo({ left: pos(cards[i]), behavior: immediate || reduce.matches ? 'instant' : 'smooth' });
-      if (immediate || reduce.matches) track();
-    }
-    prev.addEventListener('click', () => go((requested ?? index) - 1));
-    next.addEventListener('click', () => go((requested ?? index) + 1));
-    deck.addEventListener('scroll', track, { passive: true });
-    deck.addEventListener('scrollend', () => { requested = null; track(); });
-    deck.addEventListener('pointerdown', () => { requested = null; }, { passive: true });
-    deck.addEventListener('keydown', e => {
-      const offset = { ArrowLeft: -1, ArrowRight: 1 }[e.key];
-      if (offset !== undefined) { e.preventDefault(); go(index + offset); }
-      else if (e.key === 'Home' || e.key === 'End') { e.preventDefault(); go(e.key === 'Home' ? 0 : cards.length - 1); }
-    });
-    if (centered) cards.forEach((c, i) => c.addEventListener('click', () => go(i)));
-    window.addEventListener('resize', () => go(index, true), { passive: true });
-    track();
-  }
   const issues = all('.issue');
   const articleLinks = all('[data-issue]');
   const articleDialog = $('#articleDialog');
@@ -182,4 +144,92 @@
   syncHash(true);
   window.addEventListener('hashchange', () => syncHash(true));
   // No remote calls, analytics, cookies or input collection.
+})();
+
+document.querySelectorAll('details article[id]').forEach(item=>{
+ function reveal(){if(location.hash==='#'+item.id){item.closest('details').open=true;item.scrollIntoView()}}
+ window.addEventListener('hashchange',reveal);reveal()
+})
+
+;(() => {
+  const button = document.querySelector('#theme');
+  const cord = button.parentElement.querySelector('.swing');
+  const reduced = matchMedia('(prefers-reduced-motion: reduce)');
+  let angle = 0, velocity = 0, frame = 0, last = 0, previousX;
+  function stop() {
+    cancelAnimationFrame(frame);
+    frame = angle = velocity = last = 0;
+    cord.style.transform = '';
+  }
+  function tick(now) {
+    const dt = Math.max(0, Math.min(.04, (now-last)/1000));
+    last = now;
+    // Gravity restores the hanging cord. Damping dissipates each nudge.
+    velocity -= (145*Math.sin(angle) + 5.6*velocity)*dt;
+    angle += velocity*dt;
+    if (Math.abs(angle) > .178) {
+      angle = Math.sign(angle)*.178;
+      velocity *= -.18;
+    }
+    if (Math.abs(angle)<.0008 && Math.abs(velocity)<.011) return stop();
+    cord.style.transform = 'rotate('+angle+'rad)';
+    frame = requestAnimationFrame(tick);
+  }
+  function nudge(force) {
+    velocity = Math.max(-2.5, Math.min(2.5,velocity+force));
+    if (!frame) {
+      last = performance.now();
+      frame = requestAnimationFrame(tick);
+    }
+  }
+  window.addEventListener('pointermove', e => {
+    if (reduced.matches || e.pointerType !== 'mouse' || e.buttons) return;
+    const dx = e.clientX - (previousX ?? e.clientX);
+    previousX = e.clientX;
+    if (e.clientY > 145) return;
+    const rect = button.getBoundingClientRect();
+    const x = e.clientX - rect.left - rect.width/2;
+    const distance = Math.hypot(x, Math.max(0,e.clientY-rect.bottom));
+    if (distance < 58 && dx) nudge(-Math.sign(dx)*Math.min(25,Math.abs(dx))*.047*(1-distance/58));
+  }, {passive:true});
+  button.addEventListener('pointerenter', e => {
+    if (!reduced.matches && e.pointerType==='mouse') nudge(e.clientX<button.getBoundingClientRect().left+button.offsetWidth/2 ? -.85 : .85);
+  });
+  button.addEventListener('click', () => {
+    if (!reduced.matches) nudge(angle>0 ? -1.25 : 1.25);
+  });
+  reduced.addEventListener('change',stop);
+  document.addEventListener('visibilitychange',stop);
+})();
+
+;(() => {
+ const fields = [...document.querySelectorAll('.field')];
+ const figure = document.querySelector('.hero figure');
+ const caption = document.getElementById('folio-caption');
+ const original = [...caption.childNodes];
+ const examples = ['I checked licences for a draft prospectus.', 'I supported joint venture negotiations.', 'I helped draft pleadings in bank recovery matters.'];
+ let chosen = -1, active = -1;
+ function render(i) {
+  fields.forEach((el,n)=>{
+   el.classList.toggle('on',n===i);
+   el.setAttribute('aria-pressed',String(n===chosen));
+  });
+  if(i===active)return;
+  active=i;
+  if(i<0){delete figure.dataset.view;caption.replaceChildren(...original);return}
+  figure.dataset.view=String(i);
+  const note=document.createElement('span');
+  note.className='evidence';
+  const mark=document.createElement('span');
+  mark.className='mark';mark.textContent='↳';mark.setAttribute('aria-hidden','true');
+  note.append(mark,examples[i]);caption.replaceChildren(note);
+ }
+ fields.forEach((el,i)=>{
+  el.addEventListener('pointerenter',e=>{if(e.pointerType==='mouse')render(i)});
+  el.addEventListener('pointerleave',()=>render(chosen));
+  el.addEventListener('focus',()=>{if(el.matches(':focus-visible'))render(i)});
+  el.addEventListener('blur',()=>render(chosen));
+  el.addEventListener('click',()=>{chosen=chosen===i?-1:i;render(chosen)});
+ });
+ document.addEventListener('keydown',e=>{if(e.key==='Escape'){chosen=-1;render(-1)}});
 })();

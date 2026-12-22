@@ -12,7 +12,12 @@ for(const width of [320,375,768,1024,1440]){
  await page.locator('#theme').click();assert.equal(await page.locator('html').getAttribute('data-theme'),'dark');
  await page.reload();assert.equal(await page.locator('html').getAttribute('data-theme'),'dark');await page.locator('#theme').click();
  await page.locator('.site-menu summary').click();await page.locator('.site-menu a[href="#experience"]').click();assert.equal(await page.locator('.site-menu').getAttribute('open'),null);
- await page.locator('#experience summary').first().click();assert.equal(await page.locator('#experience details').first().getAttribute('open'),'');
+ assert.equal(await page.locator('#experience article:visible').count(),5);
+ for(let i=0;i<3;i++){
+  await page.locator('.field').nth(i).click();
+  assert.equal(await page.locator('figure').getAttribute('data-view'),String(i));
+ }
+ await page.keyboard.press('Escape');
  // Article: focus should not select, click should.
  await page.locator('button[data-issue="2"]').focus();assert.equal(await page.locator('button[data-issue="0"]').getAttribute('aria-pressed'),'true');
  await page.locator('button[data-issue="2"]').click();assert.equal(await page.locator('button[data-issue="2"]').getAttribute('aria-pressed'),'true');
@@ -21,10 +26,9 @@ for(const width of [320,375,768,1024,1440]){
  for(let i=0;i<12;i++){const card=page.locator('.file article:visible');assert.equal(await card.count(),1);await card.locator('.choices button').first().click();assert.equal(await card.locator('.answer').isVisible(),true);await page.locator('[data-case="1"]').click();}
  // deep link direct reload
  await page.goto('http://127.0.0.1:8767/#clause-the-russian-roulette-clause');assert.equal(await page.locator('.file article:visible').getAttribute('id'),'clause-the-russian-roulette-clause');
- await page.locator('#perspective .scribble').click();assert.equal(await page.locator('#caseNote').evaluate(x=>x.open),true);await page.locator('#caseNote form button').click();assert.equal(await page.locator('#caseNote').evaluate(x=>x.open),false);
- // carousels
- for(const sel of ['#areas','#institutes']){const area=page.locator(sel);await area.locator('.controls button').last().click();await page.waitForTimeout(150);assert.match(await area.locator('output').innerText(),/^2 of /);}
- await page.locator('#contact .cv-variants summary').click();
+ await page.locator('#experience .scribble').click();assert.equal(await page.locator('#caseNote').evaluate(x=>x.open),true);await page.locator('#caseNote form button').click();assert.equal(await page.locator('#caseNote').evaluate(x=>x.open),false);
+ assert.equal(await page.locator('#institutes article:visible').count(),6);
+ assert.equal(await page.locator('a[download]').count(),2);
  for(const l of await page.locator('a[download]').all()){const href=await l.getAttribute('href');const r=await page.request.get('http://127.0.0.1:8767/'+href);assert.equal(r.status(),200);assert.ok((await r.body()).subarray(0,4).toString()==='%PDF');}
  assert.deepEqual(failures,[]);assert.ok(requests.every(r=>r.startsWith('http://127.0.0.1:8767/')));
  console.log(JSON.stringify({width,...summary,failures}));
