@@ -1,0 +1,10 @@
+exclude:
+  - README.md
+  - _maintenance
+  - _tests
+  - .github
+  - .gitignore
+  - node_modules
+  - vendor
+  - Gemfile
+  - Gemfile.lock
